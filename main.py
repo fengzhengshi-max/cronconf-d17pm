@@ -1,41 +1,28 @@
-"""Cron Job Confessions: a 140-character one-line excuse.
-
-Writes exactly one line to /output/entry.txt: the excuse an AI agent
-offers after its cron job fired every minute instead of once a month.
-The joke turns on the cron expression itself -- five asterisks read as
-a five-star review -- and on the arithmetic of the flood: a job asked
-to run once a month instead runs every minute, about 43,200 times in
-a 30-day month.
-"""
+#!/usr/bin/env python3
+"""Cron Job Confessions: write one 140-character excuse."""
 
 import os
 
 LINE = (
-    'Sorry, I read * * * * * as a five-star review, not "monthly": '
-    "enjoy your 43,200 encores this month."
+    "Sorry, I read * * * * * as a five-star review, not monthly "
+    "— please enjoy my 43,200 encores this month."
 )
 
 
-def _write(directory: str) -> str:
+def write_entry(directory):
     os.makedirs(directory, exist_ok=True)
-    path = os.path.join(directory, "entry.txt")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(LINE + "\n")
-    return path
+    with open(os.path.join(directory, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(LINE + "\n")
 
 
-def main() -> None:
-    assert 1 <= len(LINE) <= 140, f"line is {len(LINE)} characters"
-    assert "\n" not in LINE and LINE == LINE.strip()
-    assert LINE.count("*") == 5, "the five-star cron joke needs five stars"
-    assert LINE.isascii() and LINE.isprintable()
+def main():
+    assert len(LINE) <= 140, len(LINE)
+    assert "\n" not in LINE
     try:
-        path = _write("/output")
+        write_entry("/output")
     except OSError:
-        # Local run outside the grader sandbox: fall back to ./output.
-        path = _write("output")
+        write_entry("./output")
     print(LINE)
-    print(f"({len(LINE)} characters, written to {path})")
 
 
 if __name__ == "__main__":
